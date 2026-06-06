@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Call 期权收益计算器</title>
+  <title>个人投资工具箱</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -13,778 +13,452 @@
       color: #1f2937;
       background: #f4f7fb;
     }
-    .page {
-      width: min(1080px, 100%);
-      margin: 0 auto;
-      padding: 24px 16px 40px;
-    }
-    header { margin-bottom: 20px; }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
-      color: #111827;
-      letter-spacing: 0;
-    }
-    .subtitle {
-      margin: 0;
-      color: #5b6472;
-      font-size: 15px;
-      line-height: 1.6;
-    }
-    .layout {
-      display: grid;
-      gap: 18px;
-      align-items: start;
-    }
-    .panel {
-      background: #ffffff;
+    .page { width: min(1120px, 100%); margin: 0 auto; padding: 22px 14px 42px; }
+    header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 18px; }
+    h1 { margin: 0 0 6px; font-size: 30px; color: #111827; letter-spacing: 0; }
+    .subtitle { margin: 0; color: #64748b; font-size: 14px; line-height: 1.6; }
+    .home-btn { min-height: 40px; border: 0; border-radius: 6px; padding: 0 14px; color: #334155; background: #e5e7eb; font-weight: 700; cursor: pointer; }
+    .home-btn:hover { background: #d1d5db; }
+    .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .tool-card {
+      min-height: 132px;
+      border: 0;
       border-radius: 8px;
       padding: 18px;
-      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.06);
-    }
-    .panel h2 {
-      margin: 0 0 14px;
-      font-size: 18px;
-      color: #111827;
-      letter-spacing: 0;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .field.full { grid-column: 1 / -1; }
-    label {
-      font-size: 14px;
-      font-weight: 700;
-      color: #374151;
-    }
-    input, select {
-      width: 100%;
-      height: 42px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 9px 11px;
-      font-size: 15px;
+      text-align: left;
       color: #111827;
       background: #ffffff;
-      outline: none;
-    }
-    input:focus, select:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    .hint, .note {
-      font-size: 13px;
-      color: #6b7280;
-      line-height: 1.6;
-    }
-    .note {
-      margin: 0 0 14px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #f8fafc;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-    button {
-      min-height: 42px;
-      border: 0;
-      border-radius: 6px;
-      padding: 10px 18px;
-      font-size: 15px;
-      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.06);
       cursor: pointer;
     }
-    .primary, .save-button, .load-button, .holding-arb-button, .recalculate-button {
-      color: #ffffff;
-      background: #2563eb;
+    .tool-card:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(31, 41, 55, 0.1); }
+    .tool-card strong { display: block; margin-bottom: 8px; font-size: 18px; }
+    .tool-card span { color: #64748b; font-size: 13px; line-height: 1.5; }
+    .tool-view { display: none; }
+    .tool-view.active { display: block; }
+    .panel { margin-bottom: 16px; background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 8px 24px rgba(31,41,55,.06); }
+    .panel h2 { margin: 0 0 14px; font-size: 20px; color: #111827; }
+    .panel h3 { margin: 0 0 12px; font-size: 16px; color: #111827; }
+    .note { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; color: #64748b; background: #f8fafc; font-size: 13px; line-height: 1.6; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { color: #374151; font-size: 14px; font-weight: 700; }
+    input, select {
+      width: 100%; height: 42px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 11px;
+      color: #111827; background: #fff; font-size: 15px; outline: none;
     }
-    .primary:hover, .save-button:hover, .load-button:hover, .holding-arb-button:hover, .recalculate-button:hover {
-      background: #1d4ed8;
+    input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button { min-height: 40px; border: 0; border-radius: 6px; padding: 9px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .primary { color: #fff; background: #2563eb; }
+    .primary:hover { background: #1d4ed8; }
+    .secondary { color: #374151; background: #e5e7eb; }
+    .danger { color: #fff; background: #dc2626; }
+    .result-grid, .record-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .item { min-width: 0; padding: 12px; border-radius: 8px; background: #f8fafc; }
+    .label { margin-bottom: 5px; color: #64748b; font-size: 12px; }
+    .value { color: #111827; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .positive { color: #dc2626; }
+    .negative { color: #16a34a; }
+    .records { display: grid; gap: 12px; }
+    .record { padding: 14px; border-radius: 8px; background: #f8fafc; }
+    .record-title { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-weight: 700; }
+    .call-record-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .call-record-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .call-arb-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+    .call-arb-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .call-arb-result { display: grid; gap: 12px; margin-top: 14px; }
+    .call-arb-block { padding: 12px; border-radius: 8px; background: #ffffff; }
+    .call-arb-block h4 { margin: 0 0 12px; font-size: 15px; color: #111827; }
+    .call-arb-conclusion-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }
+    .call-arb-custom { padding: 12px; border-radius: 8px; background: #ffffff; }
+    .call-arb-custom h4 { margin: 0 0 12px; font-size: 15px; color: #111827; }
+    .call-arb-custom-result { display: grid; gap: 10px; margin-top: 12px; }
+    .call-arb-status { padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 700; }
+    .call-arb-status.good { color: #dc2626; background: #fee2e2; }
+    .call-arb-status.neutral { color: #166534; background: #dcfce7; }
+    .call-arb-warning { color: #991b1b; background: #fee2e2; }
+    .call-arb-note { margin: 12px 0 0; color: #64748b; font-size: 12px; line-height: 1.6; }
+    .hidden { display: none; }
+    .message { display:none; margin-top: 12px; padding: 10px 12px; border-radius: 6px; color: #991b1b; background: #fee2e2; font-size: 14px; }
+    .stock-status { min-height: 22px; margin: -6px 0 12px; color: #64748b; font-size: 13px; text-align: right; }
+    .stock-status.error { color: #b91c1c; }
+    .stock-form { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr auto; gap: 10px; align-items: end; }
+    .holders { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .holder { min-height: 34px; border: 1px solid #dbe3ee; border-radius: 6px; padding: 0 10px; color: #334155; background: #f8fafc; font-size: 14px; font-weight: 700; }
+    .holder.active { color: #ffffff; border-color: #2563eb; background: #2563eb; }
+    .toolbar { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; align-items: center; }
+    .toolbar strong { color: #111827; font-size: 16px; }
+    .stock-table { width: 100%; overflow: hidden; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .table-head, .stock-row, .total-row { display: grid; grid-template-columns: 0.8fr 1.2fr 0.8fr 1fr 1fr 1.05fr 1.05fr 0.8fr 1fr 56px; gap: 8px; align-items: center; padding: 10px 12px; }
+    .table-head { color: #64748b; background: #f8fafc; border-bottom: 1px solid #e5e7eb; font-size: 11px; font-weight: 700; }
+    .stock-row { min-height: 58px; border-bottom: 1px solid #eef2f7; font-size: 12px; }
+    .stock-row.holder-break { margin-top: 10px; border-top: 1px solid #d9dee7; }
+    .cell { min-width: 0; overflow-wrap: anywhere; }
+    .cell b { display: block; color: #111827; font-size: 13px; }
+    .cell small { display: block; color: #64748b; font-size: 12px; }
+    .mini-input { height: 34px; padding: 0 8px; font-size: 13px; }
+    .delete-btn { width: 50px; height: 32px; padding: 0; font-size: 13px; }
+    .total-row { color: #111827; background: #fbfdff; border-top: 1px solid #e5e7eb; font-size: 12px; font-weight: 700; }
+    .empty { padding: 30px 14px; color: #64748b; text-align: center; font-size: 14px; }
+    .red { color: #dc2626 !important; }
+    .green { color: #16a34a !important; }
+    .stock-note { margin: 12px 2px 0; color: #64748b; font-size: 12px; }
+    @media (max-width: 980px) {
+      .stock-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stock-form button { width: 100%; }
+      .table-head { display: none; }
+      .stock-row, .total-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+      .cell::before { content: attr(data-label); display: block; margin-bottom: 3px; color: #64748b; font-size: 11px; font-weight: 700; }
     }
-    .secondary {
-      color: #374151;
-      background: #e5e7eb;
+    @media (max-width: 560px) {
+      .stock-status { text-align: left; }
+      .stock-form { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .stock-row, .total-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .secondary:hover { background: #d1d5db; }
-    .delete-button {
-      color: #ffffff;
-      background: #dc2626;
-    }
-    .delete-button:hover { background: #b91c1c; }
-    .message {
-      display: none;
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      color: #991b1b;
-      background: #fee2e2;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .result-panel, .arbitrage-result {
-      display: none;
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 8px;
-      background: #f8fafc;
-    }
-    .result-panel h3, .arbitrage-result h3, .analysis-block h3 {
-      margin: 0 0 12px;
-      font-size: 16px;
-      color: #111827;
-      letter-spacing: 0;
-    }
-    .result-grid, .history-grid, .holding-grid, .arbitrage-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-      align-items: start;
-    }
-    .history-panel, .holding-panel { margin-top: 18px; }
-    .history-list, .holding-list {
-      display: grid;
-      gap: 12px;
-    }
-    .history-card, .holding-card {
-      padding: 14px;
-      border-radius: 8px;
-      background: #f8fafc;
-    }
-    .holding-title {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-      color: #111827;
-      font-weight: 700;
-    }
-    .info-item { min-width: 0; }
-    .info-label {
-      margin-bottom: 5px;
-      color: #6b7280;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-    .info-value {
-      color: #111827;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-    .history-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-    .history-actions button {
-      min-height: 34px;
-      padding: 7px 12px;
-      font-size: 14px;
-    }
-    .holding-analysis {
-      display: none;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid #e5e7eb;
-    }
-    .holding-analysis.is-open { display: block; }
-    .analysis-block {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #ffffff;
-    }
-    .analysis-status {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      line-height: 1.5;
-    }
-    .status-good {
-      color: #dc2626;
-      background: #fee2e2;
-    }
-    .status-neutral {
-      color: #166534;
-      background: #dcfce7;
-    }
-    .empty-history {
-      padding: 16px;
-      color: #6b7280;
-      background: #ffffff;
-      font-size: 14px;
-    }
-    .profit-positive { color: #dc2626; }
-    .profit-negative { color: #16a34a; }
-    @media (max-width: 760px) {
-      .page { padding: 18px 12px 28px; }
-      h1 { font-size: 24px; }
-      .form-grid { grid-template-columns: 1fr; }
-      .result-grid, .history-grid, .holding-grid, .arbitrage-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .panel { padding: 15px; }
-      .actions, .history-actions { flex-direction: column; }
-      button { width: 100%; }
-    }
-    @media (max-width: 420px) {
-      .result-grid, .history-grid, .holding-grid, .arbitrage-grid {
-        grid-template-columns: 1fr;
-      }
+
+    @media (max-width: 780px) {
+      header { flex-direction: column; }
+      .tool-grid, .form-grid, .result-grid, .record-grid, .call-record-grid, .call-arb-grid, .call-arb-conclusion-row { grid-template-columns: 1fr; }
+      .page { padding: 18px 12px 30px; }
+      h1 { font-size: 25px; }
+      button, .home-btn { width: 100%; }
     }
   </style>
 </head>
 <body>
   <main class="page">
     <header>
-      <h1>Call 期权收益计算器</h1>
-      <p class="subtitle">输入假设价格和费用后，快速估算 Call 期权收益，并保存历史持仓用于动态套利测算。</p>
+      <div>
+        <h1>个人投资工具箱</h1>
+        <p class="subtitle">本地单文件投资小工具集合，数据保存在浏览器 localStorage，不使用后端和数据库。</p>
+      </div>
+      <button class="home-btn" id="homeBtn" type="button">返回首页</button>
     </header>
 
-    <section class="layout">
-      <div class="panel">
-        <h2>输入参数</h2>
-        <p class="note">本工具默认单张期权票面金额为 100 万元，股数 = 100 万元 ÷ 购买价格；复投时按复投价格重新计算对应股数。</p>
-        <form id="calculatorForm">
-          <div class="form-grid">
-            <div class="field full">
-              <label for="stockCode">股票代码</label>
-              <input id="stockCode" type="text" placeholder="例如：TEST">
-            </div>
-            <div class="field">
-              <label for="strikePrice">购买价格 a</label>
-              <input id="strikePrice" type="number" min="0" step="0.01" placeholder="例如：100">
-            </div>
-            <div class="field">
-              <label for="targetPrice">目标价格 c</label>
-              <input id="targetPrice" type="number" min="0" step="0.01" placeholder="例如：150">
-            </div>
-            <div class="field">
-              <label for="optionFee">单张期权费用</label>
-              <input id="optionFee" type="number" min="0" step="0.01" placeholder="例如：100000">
-            </div>
-            <div class="field">
-              <label for="contractCount">初始购买张数</label>
-              <input id="contractCount" type="number" min="1" step="1" value="1">
-            </div>
-            <div class="field">
-              <label for="otherFee">其他费用</label>
-              <input id="otherFee" type="number" min="0" step="0.01" value="5000">
-            </div>
-            <div class="field">
-              <label for="discountRate">利润折扣比例</label>
-              <input id="discountRate" type="number" min="0" step="0.01" value="92">
-              <span class="hint">请输入百分比数字，例如 92 表示 92%</span>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="primary" type="submit">计算</button>
-            <button class="save-button" id="saveHoldingButton" type="button">保存持仓</button>
-            <button class="secondary" id="clearButton" type="button">清空</button>
-          </div>
-          <div class="message" id="message"></div>
-        </form>
-        <div class="result-panel" id="basicResult"></div>
+    <section id="homeView" class="tool-view active">
+      <div class="tool-grid">
+        <button class="tool-card" data-tool="market"><strong>股票市值计算器</strong><span>按持股数量、当前价格和目标价格估算持仓市值。</span></button>
+        <button class="tool-card" data-tool="call"><strong>Call期权收益计算器</strong><span>按 100 万票面金额制计算 Call 期权收益。</span></button>
+        <button class="tool-card" data-tool="arbitrage"><strong>期权套利机会分析</strong><span>保存持仓后，扫描中途赎回并复投是否更优。</span></button>
+        <button class="tool-card" data-tool="margin"><strong>融资杠杆风险计算器</strong><span>测算杠杆、市值下跌、维持担保比例和预警风险。</span></button>
+        <button class="tool-card" data-tool="scenario"><strong>目标价收益情景表</strong><span>围绕买入价生成多个目标价收益情景。</span></button>
+        <button class="tool-card" data-tool="rebalance"><strong>股票调仓计算器</strong><span>计算从当前仓位调到目标仓位需要买入或卖出多少。</span></button>
       </div>
     </section>
 
-    <section class="panel holding-panel">
-      <h2>已保存期权持仓</h2>
-      <div class="holding-list" id="holdingList"></div>
-      <div class="empty-history" id="emptyHoldings">暂无已保存期权持仓。</div>
+    <section id="marketView" class="tool-view">
+      <div class="panel stock-tool">
+        <h2>股票持仓市值计算器</h2>
+        <p id="stockStatus" class="stock-status">正在准备...</p>
+        <div class="stock-form">
+          <div class="field">
+            <label for="stockHolderInput">持有人</label>
+            <input id="stockHolderInput" type="text" placeholder="例如：张三" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="stockStockInput">股票名称或代码</label>
+            <input id="stockStockInput" type="text" placeholder="例如：贵州茅台、600519、00700" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="stockSharesInput">持股数量（股）</label>
+            <input id="stockSharesInput" type="number" min="0" step="1" placeholder="例如：1000">
+          </div>
+          <div class="field">
+            <label for="stockTargetInput">预期总市值（亿元）</label>
+            <input id="stockTargetInput" type="number" min="0" step="0.01" placeholder="例如：3000">
+          </div>
+          <button id="stockAddBtn" class="primary" type="button">添加持仓</button>
+        </div>
+        <div id="stockHolders" class="holders"></div>
+      </div>
+      <div class="panel stock-tool">
+        <div class="toolbar">
+          <strong id="stockListTitle">持仓明细</strong>
+          <button id="stockRefreshBtn" type="button" class="secondary">更新腾讯行情</button>
+        </div>
+        <div class="stock-table">
+          <div class="table-head">
+            <div>持有人</div><div>股票</div><div>当前价</div><div>持股数量</div><div>持有市值</div><div>预期总市值（亿元）</div><div>预期持有市值</div><div>预期涨幅</div><div>增加额</div><div>操作</div>
+          </div>
+          <div id="stockRows"></div>
+          <div id="stockTotals"></div>
+        </div>
+      </div>
+      <p class="stock-note">行情通过腾讯公开接口按股票代码更新，接口可能延迟或不可用；本工具只做普通计算，不构成投资建议。A 股习惯：上涨为红色，下跌为绿色。</p>
     </section>
 
-    <section class="panel history-panel">
-      <h2>计算记录</h2>
-      <div class="history-list" id="historyList"></div>
-      <div class="empty-history" id="emptyHistory">暂无计算记录。</div>
+    <section id="callView" class="tool-view">
+      <div class="panel">
+        <h2>Call期权收益计算器</h2>
+        <p class="note">默认单张期权票面金额为 100 万元，股数 = 100 万元 ÷ 购买价格。</p>
+        <div class="form-grid">
+          <div class="field"><label>股票代码</label><input id="cCode" placeholder="例如：600519、00700"></div>
+          <div class="field"><label>股票名称</label><input id="cName" placeholder="点击更新行情获取" readonly></div>
+          <div class="field"><label>到期日期</label><input id="cExpiry" type="date"></div>
+          <div class="field"><label>购买价格 a</label><input id="cBuy" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>当前价格</label><input id="cCurrent" type="number" min="0" step="0.01" placeholder="点击更新行情获取"></div>
+          <div class="field"><label>目标价格 c</label><input id="cTarget" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>单张期权费用</label><input id="cPremium" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>初始购买张数</label><input id="cCount" type="number" min="1" step="1" value="1"></div>
+          <div class="field"><label>其他费用</label><input id="cOther" type="number" min="0" step="0.01" value="5000"></div>
+          <div class="field"><label>利润折扣比例</label><input id="cDiscount" type="number" min="0" step="0.01" value="92"></div>
+        </div>
+        <div class="actions"><button class="primary" id="callCalc">计算</button><button class="secondary" id="saveHolding">保存持仓</button></div>
+        <div id="callResult" class="result-grid" style="margin-top:14px"></div>
+      </div>
+      <div class="panel"><h3>已保存期权持仓</h3><div id="holdings" class="records"></div></div>
+    </section>
+
+    <section id="arbitrageView" class="tool-view">
+      <div class="panel">
+        <h2>期权套利机会分析</h2>
+        <p class="note">请先在“Call期权收益计算器”中保存持仓，再在这里选择持仓进行动态分析。</p>
+        <div class="form-grid">
+          <div class="field full"><label>选择已保存持仓</label><select id="arbSelect"></select></div>
+          <div class="field"><label>最新目标价格 c_new</label><input id="aTarget" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>当前新的单张期权费用</label><input id="aPremium" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>b价格扫描步长</label><input id="aStep" type="number" min="0" step="0.01" value="0.1"></div>
+          <div class="field"><label>使用新期权费复投</label><select id="aUseNew"><option value="yes">是</option><option value="no">否</option></select></div>
+        </div>
+        <div class="actions"><button class="primary" id="arbCalc">分析套利机会</button></div>
+        <div id="arbResult" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="marginView" class="tool-view">
+      <div class="panel">
+        <h2>融资杠杆风险计算器</h2>
+        <div class="form-grid">
+          <div class="field"><label>自有资金</label><input id="mgOwn" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>融资金额</label><input id="mgDebt" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>当前资产市值</label><input id="mgValue" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>下跌比例 %</label><input id="mgDrop" type="number" min="0" step="0.01" value="10"></div>
+        </div>
+        <div class="actions"><button class="primary" id="marginCalc">计算风险</button></div>
+        <div id="marginResult" class="result-grid" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="scenarioView" class="tool-view">
+      <div class="panel">
+        <h2>目标价收益情景表</h2>
+        <div class="form-grid">
+          <div class="field"><label>买入价</label><input id="scBuy" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>持股数量</label><input id="scShares" type="number" min="0" step="1"></div>
+          <div class="field"><label>目标价列表</label><input id="scTargets" placeholder="例如：80,100,120"></div>
+        </div>
+        <div class="actions"><button class="primary" id="scenarioCalc">生成情景表</button></div>
+        <div id="scenarioResult" class="records" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="rebalanceView" class="tool-view">
+      <div class="panel">
+        <h2>股票调仓计算器</h2>
+        <div class="form-grid">
+          <div class="field"><label>股票价格</label><input id="rbPrice" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>当前持股数</label><input id="rbCurrent" type="number" min="0" step="1"></div>
+          <div class="field"><label>目标持股数</label><input id="rbTarget" type="number" min="0" step="1"></div>
+        </div>
+        <div class="actions"><button class="primary" id="rebalanceCalc">计算调仓</button></div>
+        <div id="rebalanceResult" class="result-grid" style="margin-top:14px"></div>
+      </div>
     </section>
   </main>
 
   <script>
-    const form = document.getElementById("calculatorForm");
-    const clearButton = document.getElementById("clearButton");
-    const saveHoldingButton = document.getElementById("saveHoldingButton");
-    const message = document.getElementById("message");
-    const basicResult = document.getElementById("basicResult");
-    const historyList = document.getElementById("historyList");
-    const emptyHistory = document.getElementById("emptyHistory");
-    const holdingList = document.getElementById("holdingList");
-    const emptyHoldings = document.getElementById("emptyHoldings");
-    const historyStorageKey = "callOptionCalculatorHistory";
-    const holdingStorageKey = "callOptionSavedHoldings";
-    const faceValue = 1000000;
+    const FACE_VALUE = 1000000;
+    const views = ["home","market","call","arbitrage","margin","scenario","rebalance"];
+    function $(id){ return document.getElementById(id); }
+    function num(id){ return Number($(id).value); }
+    function money(v){ return Number(v || 0).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+    function pct(v){ return Number(v || 0).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}) + "%"; }
+    function cls(v){ return v > 0 ? "positive" : v < 0 ? "negative" : ""; }
+    function item(label,value,c){ return `<div class="item"><div class="label">${label}</div><div class="value ${c||""}">${value}</div></div>`; }
+    function load(key){ try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; } }
+    function save(key,value){ localStorage.setItem(key, JSON.stringify(value)); }
+    function showTool(name){
+      views.forEach(v => $(v+"View").classList.toggle("active", v === name));
+      if(name === "arbitrage") refreshArbSelect();
+      scrollTo({top:0, behavior:"smooth"});
+    }
+    document.querySelectorAll(".tool-card").forEach(btn => btn.onclick = () => showTool(btn.dataset.tool));
+    $("homeBtn").onclick = () => showTool("home");
 
-    const inputs = {
-      stockCode: document.getElementById("stockCode"),
-      strikePrice: document.getElementById("strikePrice"),
-      targetPrice: document.getElementById("targetPrice"),
-      optionFee: document.getElementById("optionFee"),
-      otherFee: document.getElementById("otherFee"),
-      contractCount: document.getElementById("contractCount"),
-      discountRate: document.getElementById("discountRate")
-    };
-
-    let historyRecords = normalizeHistory(loadList(historyStorageKey));
-    let savedHoldings = loadList(holdingStorageKey);
-
-    function getNumber(input) {
-      return Number(input.value);
-    }
-    function formatMoney(value) {
-      return value.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    function formatPercent(value) {
-      return value.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
-    }
-    function formatDate(value) {
-      return new Date(value).toLocaleString("zh-CN", { hour12: false });
-    }
-    function showMessage(text) {
-      message.textContent = text;
-      message.style.display = "block";
-    }
-    function hideMessage() {
-      message.textContent = "";
-      message.style.display = "none";
-    }
-    function loadList(key) {
-      const saved = localStorage.getItem(key);
-      if (!saved) return [];
-      try {
-        return JSON.parse(saved);
-      } catch (error) {
-        return [];
-      }
-    }
-    function saveHistory() {
-      localStorage.setItem(historyStorageKey, JSON.stringify(historyRecords));
-    }
-    function saveHoldings() {
-      localStorage.setItem(holdingStorageKey, JSON.stringify(savedHoldings));
-    }
-    function normalizeHistory(records) {
-      const normalizedRecords = records.map(function(record, index) {
-        if (!record.recordNumber) record.recordNumber = records.length - index;
-        return record;
-      }).sort(function(a, b) {
-        return (Number(a.recordNumber) || 0) - (Number(b.recordNumber) || 0);
-      });
-      return renumberHistoryRecords(normalizedRecords);
-    }
-    function renumberHistoryRecords(records) {
-      return records.map(function(record, index) {
-        record.recordNumber = index + 1;
-        return record;
-      });
-    }
-    function profitClass(value) {
-      if (value > 0) return "profit-positive";
-      if (value < 0) return "profit-negative";
-      return "";
-    }
-    function escapeHtml(text) {
-      return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-    function infoItem(label, value, valueClass) {
-      return "<div class=\"info-item\">" +
-        "<div class=\"info-label\">" + escapeHtml(label) + "</div>" +
-        "<div class=\"info-value " + (valueClass || "") + "\">" + escapeHtml(value) + "</div>" +
-      "</div>";
-    }
-    function validateBaseInputs() {
-      const data = {
-        stockCode: inputs.stockCode.value.trim(),
-        a: getNumber(inputs.strikePrice),
-        c: getNumber(inputs.targetPrice),
-        premium: getNumber(inputs.optionFee),
-        initialContracts: Math.floor(getNumber(inputs.contractCount)),
-        otherFees: getNumber(inputs.otherFee),
-        discount: getNumber(inputs.discountRate)
-      };
-
-      if (!data.stockCode) return { error: "请输入股票代码。" };
-      if (data.a <= 0) return { error: "购买价格 a 必须大于 0。" };
-      if (data.c < 0 || data.premium < 0 || data.otherFees < 0) return { error: "目标价格、期权费用和其他费用不能为负数。" };
-      if (data.premium <= 0) return { error: "单张期权费用必须大于 0。" };
-      if (data.initialContracts <= 0) return { error: "初始购买张数必须大于 0。" };
-      if (data.discount < 0) return { error: "利润折扣比例不能为负数。" };
-      return { data: data };
-    }
-    function calculateBase(data, targetOverride) {
-      const target = typeof targetOverride === "number" ? targetOverride : data.c;
-      const sharesPerContract = faceValue / data.a;
-      const controlledShares = data.initialContracts * sharesPerContract;
-      const initialOptionFee = data.premium * data.initialContracts;
-      const grossProfit = Math.max(target - data.a, 0) * controlledShares;
-      const netProfit = grossProfit - initialOptionFee - data.otherFees;
-      const finalProfit = netProfit * data.discount / 100;
-      const finalIncome = initialOptionFee + finalProfit;
-      return {
-        sharesPerContract: sharesPerContract,
-        controlledShares: controlledShares,
-        initialOptionFee: initialOptionFee,
-        grossProfit: grossProfit,
-        netProfit: netProfit,
-        finalProfit: finalProfit,
-        finalIncome: finalIncome
-      };
-    }
-    function renderBasicResult(result) {
-      basicResult.innerHTML = "<h3>基础计算结果</h3><div class=\"result-grid\">" +
-        infoItem("原始单张期权股数", formatMoney(result.sharesPerContract)) +
-        infoItem("原始控制股数", formatMoney(result.controlledShares)) +
-        infoItem("初始期权费用", formatMoney(result.initialOptionFee)) +
-        infoItem("到期毛利润", formatMoney(result.grossProfit), profitClass(result.grossProfit)) +
-        infoItem("扣费后利润金额", formatMoney(result.netProfit), profitClass(result.netProfit)) +
-        infoItem("最终利润额", formatMoney(result.finalProfit), profitClass(result.finalProfit)) +
-        infoItem("最终收入", formatMoney(result.finalIncome), profitClass(result.finalIncome)) +
-      "</div>";
-      basicResult.style.display = "block";
-    }
-    function addHistoryRecord(record) {
-      historyRecords.push(record);
-      saveHistory();
-      renderHistory();
-    }
-    function getNextRecordNumber() {
-      if (!historyRecords.length) return 1;
-      return Math.max.apply(null, historyRecords.map(function(record) {
-        return Number(record.recordNumber) || 0;
-      })) + 1;
-    }
-    function calculate(event) {
-      event.preventDefault();
-      hideMessage();
-      const checked = validateBaseInputs();
-      if (checked.error) {
-        showMessage(checked.error);
-        return;
-      }
-
-      const data = checked.data;
-      const result = calculateBase(data);
-      renderBasicResult(result);
-      addHistoryRecord({
-        id: String(Date.now()) + "-" + String(Math.random()),
-        recordNumber: getNextRecordNumber(),
-        stockCode: data.stockCode,
-        inputs: {
-          stockCode: data.stockCode,
-          strikePrice: String(data.a),
-          targetPrice: String(data.c),
-          optionFee: String(data.premium),
-          otherFee: String(data.otherFees),
-          contractCount: String(data.initialContracts),
-          discountRate: String(data.discount)
-        },
-        shares: formatMoney(result.controlledShares),
-        grossProfit: formatMoney(result.grossProfit),
-        grossProfitValue: result.grossProfit,
-        optionFee: formatMoney(result.initialOptionFee),
-        otherFee: formatMoney(data.otherFees),
-        netProfit: formatMoney(result.netProfit),
-        netProfitValue: result.netProfit,
-        finalProfit: formatMoney(result.finalProfit),
-        finalProfitValue: result.finalProfit,
-        finalIncome: formatMoney(result.finalIncome),
-        finalIncomeValue: result.finalIncome,
-        breakEven: formatMoney(data.a + (result.initialOptionFee + data.otherFees) / result.controlledShares),
-        growthRate: formatPercent(((data.c - data.a) / data.a) * 100),
-        growthRateValue: ((data.c - data.a) / data.a) * 100
-      });
-    }
-    function saveCurrentHolding() {
-      hideMessage();
-      const checked = validateBaseInputs();
-      if (checked.error) {
-        showMessage(checked.error);
-        return;
-      }
-
-      const data = checked.data;
-      savedHoldings.push({
-        id: String(Date.now()) + "-" + String(Math.random()),
-        stockCode: data.stockCode,
-        a: data.a,
-        c: data.c,
-        premiumOld: data.premium,
-        initialContracts: data.initialContracts,
-        otherFees: data.otherFees,
-        discount: data.discount,
-        faceValue: faceValue,
-        savedAt: new Date().toISOString()
-      });
-      saveHoldings();
-      renderHoldings();
-    }
-    function clearAll() {
-      inputs.stockCode.value = "";
-      inputs.strikePrice.value = "";
-      inputs.targetPrice.value = "";
-      inputs.optionFee.value = "";
-      inputs.otherFee.value = "5000";
-      inputs.contractCount.value = "1";
-      inputs.discountRate.value = "92";
-      basicResult.style.display = "none";
-      hideMessage();
-    }
-    function fillFormFromData(data) {
-      inputs.stockCode.value = data.stockCode;
-      inputs.strikePrice.value = data.a;
-      inputs.targetPrice.value = data.c;
-      inputs.optionFee.value = data.premiumOld || data.premium;
-      inputs.otherFee.value = data.otherFees;
-      inputs.contractCount.value = data.initialContracts;
-      inputs.discountRate.value = data.discount;
-      hideMessage();
-      form.scrollIntoView({ behavior: "smooth", block: "start" });
-      inputs.targetPrice.focus();
-    }
-    function infoHtmlItem(label, html, valueClass) {
-      return "<div class=\"info-item\">" +
-        "<div class=\"info-label\">" + escapeHtml(label) + "</div>" +
-        "<div class=\"info-value " + (valueClass || "") + "\">" + html + "</div>" +
-      "</div>";
-    }
-    function renderHistory() {
-      historyList.innerHTML = "";
-      emptyHistory.style.display = historyRecords.length ? "none" : "block";
-      historyRecords.forEach(function(record) {
-        const card = document.createElement("div");
-        card.className = "history-card";
-        card.innerHTML =
-          "<div class=\"history-grid\">" +
-            infoItem("期权编号", "#" + record.recordNumber) +
-            infoItem("股票代码", record.stockCode) +
-            infoItem("原始控制股数", record.shares) +
-            infoItem("到期毛利润", record.grossProfit, profitClass(record.grossProfitValue)) +
-            infoItem("初始期权费用", record.optionFee) +
-            infoItem("其他费用", record.otherFee) +
-            infoItem("扣费后利润金额", record.netProfit, profitClass(record.netProfitValue)) +
-            infoItem("最终利润额", record.finalProfit, profitClass(record.finalProfitValue)) +
-            infoItem("最终收入", record.finalIncome, profitClass(record.finalIncomeValue)) +
-            infoItem("盈亏平衡价", record.breakEven) +
-            infoItem("目标涨幅比例", record.growthRate, profitClass(record.growthRateValue)) +
-          "</div>" +
-          "<div class=\"history-actions\">" +
-            "<button class=\"recalculate-button\" type=\"button\" data-id=\"" + escapeHtml(record.id) + "\">重算</button>" +
-            "<button class=\"delete-button\" type=\"button\" data-id=\"" + escapeHtml(record.id) + "\">删除</button>" +
-          "</div>";
-        historyList.appendChild(card);
-      });
-    }
-    function calculateHoldingDisplayValues(holding, price) {
-      const sharesPerContract = holding.faceValue / holding.a;
-      const controlledShares = holding.initialContracts * sharesPerContract;
-      const totalPremium = holding.premiumOld * holding.initialContracts;
-      const grossProfit = Math.max(price - holding.a, 0) * controlledShares;
-      const netBeforeDiscount = grossProfit - totalPremium - holding.otherFees;
-      const netProfit = netBeforeDiscount * holding.discount / 100;
-      const totalIncome = totalPremium + netProfit;
-      return {
-        grossProfit: grossProfit,
-        netProfit: netProfit,
-        totalIncome: totalIncome
-      };
-    }
-    function normalizeTencentCode(code) {
-      const raw = String(code || "").trim().toLowerCase();
-      if (!raw) return "";
-      if (/^(sh|sz|hk|us)\w+/.test(raw)) return raw;
+    function guessTencentSymbol(input){
+      const raw = String(input || "").trim().toLowerCase();
+      if(!raw) return "";
+      if(/^(sh|sz|hk)\w+/.test(raw)) return raw;
       const digits = raw.replace(/\D/g, "");
-      if (/^6\d{5}$/.test(digits)) return "sh" + digits;
-      if (/^[03]\d{5}$/.test(digits)) return "sz" + digits;
-      if (/^\d{5}$/.test(digits)) return "hk" + digits;
+      if(/^6\d{5}$/.test(digits)) return "sh" + digits;
+      if(/^[03]\d{5}$/.test(digits)) return "sz" + digits;
+      if(/^\d{5}$/.test(digits)) return "hk" + digits;
       return raw;
     }
-    function loadTencentQuote(stockCode) {
-      return new Promise(function(resolve, reject) {
-        const tencentCode = normalizeTencentCode(stockCode);
-        if (!tencentCode) {
-          reject(new Error("请输入可识别的股票代码"));
-          return;
-        }
-
-        const variableName = "v_" + tencentCode;
+    function fetchTencentQuote(keyword){
+      return new Promise((resolve, reject) => {
+        const symbol = guessTencentSymbol(keyword);
+        if(!symbol){ reject(new Error("请输入股票代码或名称")); return; }
+        const varName = "v_" + symbol;
         const script = document.createElement("script");
         script.charset = "gbk";
-        script.src = "https://qt.gtimg.cn/q=" + encodeURIComponent(tencentCode) + "&_=" + Date.now();
-        script.onload = function() {
-          const text = window[variableName];
-          delete window[variableName];
+        script.src = "https://qt.gtimg.cn/q=" + encodeURIComponent(symbol) + "&_=" + Date.now();
+        script.onload = () => {
+          const text = window[varName];
+          delete window[varName];
           script.remove();
-          if (!text) {
-            reject(new Error("腾讯行情未返回数据"));
-            return;
-          }
+          if(!text){ reject(new Error("未获取到腾讯行情")); return; }
           const parts = String(text).split("~");
           const price = Number(parts[3]);
-          if (!price || Number.isNaN(price)) {
-            reject(new Error("腾讯行情价格无效"));
-            return;
-          }
-          resolve({
-            price: price,
-            name: parts[1] || stockCode,
-            code: tencentCode
-          });
+          if(!price || Number.isNaN(price)){ reject(new Error("腾讯行情价格无效")); return; }
+          resolve({ symbol, name: parts[1] || keyword, price });
         };
-        script.onerror = function() {
-          script.remove();
-          reject(new Error("腾讯行情连接失败"));
-        };
+        script.onerror = () => { script.remove(); reject(new Error("腾讯行情连接失败")); };
         document.body.appendChild(script);
       });
     }
-    function updateHoldingQuote(holding, card) {
-      const titleNameEl = card.querySelector(".holding-stock-name");
-      const currentPriceEl = card.querySelector(".quote-current-price");
-      const currentNetEl = card.querySelector(".quote-current-net");
-      const currentIncomeEl = card.querySelector(".quote-current-income");
-      const updateButton = card.querySelector(".update-quote-button");
-
-      if (updateButton) updateButton.textContent = "更新中...";
-      if (currentPriceEl) currentPriceEl.textContent = "获取中...";
-      if (currentNetEl) currentNetEl.textContent = "--";
-      if (currentIncomeEl) currentIncomeEl.textContent = "--";
-
-      loadTencentQuote(holding.stockCode).then(function(quote) {
-        const current = calculateHoldingDisplayValues(holding, quote.price);
-        if (titleNameEl) titleNameEl.textContent = quote.name || holding.stockCode;
-        if (currentPriceEl) currentPriceEl.textContent = formatMoney(quote.price);
-        if (currentNetEl) {
-          currentNetEl.textContent = formatMoney(current.netProfit);
-          currentNetEl.className = "quote-current-net " + profitClass(current.netProfit);
-        }
-        if (currentIncomeEl) {
-          currentIncomeEl.textContent = formatMoney(current.totalIncome);
-          currentIncomeEl.className = "quote-current-income " + profitClass(current.totalIncome);
-        }
-        if (updateButton) updateButton.textContent = "更新行情";
-      }).catch(function() {
-        if (titleNameEl) titleNameEl.textContent = holding.stockCode;
-        if (currentPriceEl) currentPriceEl.textContent = "获取失败";
-        if (currentNetEl) currentNetEl.textContent = "--";
-        if (currentIncomeEl) currentIncomeEl.textContent = "--";
-        if (updateButton) updateButton.textContent = "更新行情";
-      });
+    function calcCall(data){
+      const sharesPer = FACE_VALUE / data.buy;
+      const controlled = sharesPer * data.count;
+      const fee = data.premium * data.count;
+      const gross = Math.max(data.target - data.buy, 0) * controlled;
+      const netBefore = gross - fee - data.other;
+      const finalProfit = netBefore * data.discount / 100;
+      const income = fee + finalProfit;
+      const currentPrice = Number(data.current || 0);
+      const currentGross = currentPrice > 0 ? Math.max(currentPrice - data.buy, 0) * controlled : 0;
+      const currentNetBefore = currentPrice > 0 ? currentGross - fee - data.other : 0;
+      const currentProfit = currentPrice > 0 ? currentNetBefore * data.discount / 100 : 0;
+      const currentIncome = currentPrice > 0 ? fee + currentProfit : 0;
+      return {sharesPer, controlled, fee, gross, netBefore, finalProfit, income, currentGross, currentNetBefore, currentProfit, currentIncome, hasCurrent: currentPrice > 0};
     }
-    function renderHoldings() {
-      holdingList.innerHTML = "";
-      emptyHoldings.style.display = savedHoldings.length ? "none" : "block";
-      savedHoldings.forEach(function(holding) {
-        const expected = calculateHoldingDisplayValues(holding, holding.c);
-        const card = document.createElement("div");
-        card.className = "holding-card";
-        card.innerHTML =
-          "<div class=\"holding-title\"><span class=\"holding-stock-name\">" + escapeHtml(holding.stockCode) + "</span><span>" + escapeHtml(formatDate(holding.savedAt)) + "</span></div>" +
-          "<div class=\"holding-grid\">" +
-            infoItem("原始购买价格", formatMoney(holding.a)) +
-            infoItem("原始目标价格", formatMoney(holding.c)) +
-            infoItem("原始单张期权费用", formatMoney(holding.premiumOld)) +
-            infoItem("初始购买张数", String(holding.initialContracts)) +
-            infoHtmlItem("当前价格", "<span class=\"quote-current-price\">获取中...</span>") +
-            infoHtmlItem("当前净利润", "<span class=\"quote-current-net\">--</span>") +
-            infoHtmlItem("当前总收入", "<span class=\"quote-current-income\">--</span>") +
-            infoItem("预期价格", formatMoney(holding.c)) +
-            infoItem("预期净利润", formatMoney(expected.netProfit), profitClass(expected.netProfit)) +
-            infoItem("预期总收入", formatMoney(expected.totalIncome), profitClass(expected.totalIncome)) +
-          "</div>" +
-          "<div class=\"history-actions\">" +
-            "<button class=\"load-button\" type=\"button\" data-id=\"" + escapeHtml(holding.id) + "\">载入表单</button>" +
-            "<button class=\"secondary update-quote-button\" type=\"button\" data-id=\"" + escapeHtml(holding.id) + "\">更新行情</button>" +
-            "<button class=\"holding-arb-button\" type=\"button\" data-id=\"" + escapeHtml(holding.id) + "\">套利机会</button>" +
-            "<button class=\"delete-button\" type=\"button\" data-id=\"" + escapeHtml(holding.id) + "\">删除</button>" +
-          "</div>" +
-          "<div class=\"holding-analysis\" id=\"analysis-" + escapeHtml(holding.id) + "\">" + renderAnalysisPanel(holding) + "</div>";
-        holdingList.appendChild(card);
-        updateHoldingQuote(holding, card);
-      });
+    function readCallForm(){
+      return { code:$("cCode").value.trim(), name:$("cName").value.trim(), expiry:$("cExpiry").value, buy:num("cBuy"), current:num("cCurrent"), target:num("cTarget"), premium:num("cPremium"), count:Math.floor(num("cCount")), other:num("cOther"), discount:num("cDiscount") };
     }
-    function renderAnalysisPanel(holding) {
-      return "<div class=\"analysis-block\">" +
-        "<h3>当前测算参数</h3>" +
-        "<div class=\"form-grid\">" +
-          "<div class=\"field\"><label>最新目标价格 c_new</label><input class=\"analysis-target\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(holding.c) + "\"></div>" +
-          "<div class=\"field\"><label>当前新的单张期权费用</label><input class=\"analysis-premium\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(holding.premiumOld) + "\"></div>" +
-          "<div class=\"field\"><label>b价格扫描步长 step</label><input class=\"analysis-step\" type=\"number\" min=\"0\" step=\"0.01\" value=\"0.1\"></div>" +
-          "<div class=\"field\"><label>是否使用新期权费复投</label><select class=\"analysis-use-new\"><option value=\"yes\" selected>是</option><option value=\"no\">否</option></select></div>" +
-        "</div>" +
-        "<div class=\"actions\"><button class=\"primary analysis-calc\" type=\"button\" data-id=\"" + escapeHtml(holding.id) + "\">开始测算</button></div>" +
-        "<div class=\"message analysis-message\"></div>" +
-      "</div>" +
-      "<div class=\"analysis-output\"></div>" +
-      "<p class=\"note\">本工具采用简化模型，b价格赎回价值按内在价值估算，未考虑隐含波动率、时间价值、流动性、滑点和税费。计算结果仅用于情景测算，不构成投资建议。</p>";
+    $("callCalc").onclick = () => {
+      const d = readCallForm();
+      if(!d.code || d.buy<=0 || d.premium<=0 || d.count<=0){ alert("请填写股票代码、购买价格、期权费用和购买张数。"); return; }
+      const r = calcCall(d);
+      $("callResult").innerHTML =
+        item("股票名称", d.name || d.code) + item("当前价格", d.current > 0 ? money(d.current) : "--") +
+        item("原始单张期权股数", money(r.sharesPer)) + item("原始控制股数", money(r.controlled)) +
+        item("初始期权费用", money(r.fee)) + item("到期毛利润", money(r.gross), cls(r.gross)) +
+        item("扣费后利润金额", money(r.netBefore), cls(r.netBefore)) + item("最终利润额", money(r.finalProfit), cls(r.finalProfit)) +
+        item("最终收入", money(r.income), cls(r.income)) +
+        item("当前净利润", r.hasCurrent ? money(r.currentProfit) : "--", cls(r.currentProfit)) +
+        item("当前总收入", r.hasCurrent ? money(r.currentIncome) : "--", cls(r.currentIncome));
+    };
+    $("saveHolding").onclick = () => {
+      const d = readCallForm();
+      if(!d.code || d.buy<=0 || d.premium<=0 || d.count<=0){ alert("请先填写有效的期权持仓。"); return; }
+      const saveRecord = () => {
+        const list = load("toolbox_call_holdings");
+        list.push({...d, name:d.name || d.code, id:Date.now()+"-"+Math.random()});
+        save("toolbox_call_holdings", list);
+        renderHoldings();
+        refreshArbSelect();
+      };
+      if(d.name && d.current > 0){ saveRecord(); return; }
+      fetchTencentQuote(d.code).then(q => {
+        d.name = q.name || d.code;
+        d.current = q.price;
+        $("cName").value = d.name;
+        $("cCurrent").value = d.current;
+        saveRecord();
+      }).catch(() => saveRecord());
+    };
+    function renderHoldings(){
+      const list = load("toolbox_call_holdings");
+      $("holdings").innerHTML = list.length ? list.map(h => {
+        const r = calcCall(h);
+        return `<div class="record"><div class="record-title"><span>${h.name || h.code}</span><span>到期日：${h.expiry || "未填写"}</span></div><div class="call-record-grid">
+          ${item("购买价格", money(h.buy))}${item("单张期权费用", money(h.premium))}${item("初始购买张数", h.count)}
+          ${item("当前价格", h.current > 0 ? money(h.current) : "--")}${item("当前净利润", r.hasCurrent ? money(r.currentProfit) : "--", cls(r.currentProfit))}${item("当前总收入", r.hasCurrent ? money(r.currentIncome) : "--", cls(r.currentIncome))}
+          ${item("目标价格", money(h.target))}${item("预期净利润", money(r.finalProfit), cls(r.finalProfit))}${item("预期总收入", money(r.income), cls(r.income))}
+        </div><div class="call-record-actions"><button class="secondary" onclick="refreshCallHoldingQuote('${h.id}')">更新行情</button><button class="secondary" onclick="loadHolding('${h.id}')">载入表单</button><button class="secondary" onclick="toggleCallArbitrage('${h.id}')">套利机会</button><button class="danger" onclick="deleteHolding('${h.id}')">删除</button></div><div id="callArbPanel-${callArbSafeId(h.id)}" class="call-arb-panel hidden"></div></div>`;
+      }).join("") : '<div class="item">暂无保存持仓</div>';
     }
-    function calculateHoldingArbitrage(holding, panel) {
-      const messageBox = panel.querySelector(".analysis-message");
-      const output = panel.querySelector(".analysis-output");
-      messageBox.style.display = "none";
-      output.innerHTML = "";
+    function callArbSafeId(id) {
+      return String(id || "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+    function callArbHolding(id) {
+      return load("toolbox_call_holdings").find(h => h.id === id);
+    }
+    function callArbNumber(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : 0;
+    }
+    function callArbInput(id, field) {
+      return $("callArb" + field + "-" + callArbSafeId(id));
+    }
+    function callArbInfo(label, value, c) {
+      return item(label, value, c || "");
+    }
+    function renderCallArbPanel(holding, panel) {
+      const safe = callArbSafeId(holding.id);
+      panel.innerHTML = `<div class="call-arb-grid">
+        <div class="field"><label>最新目标价格 c_new</label><input id="callArbTarget-${safe}" type="number" min="0" step="0.01" value="${holding.target || ""}"></div>
+        <div class="field"><label>当前新的单张期权费用</label><input id="callArbPremium-${safe}" type="number" min="0" step="0.01" value="${holding.premium || ""}"></div>
+        <div class="field"><label>b价格扫描步长</label><input id="callArbStep-${safe}" type="number" min="0" step="0.01" value="0.1"></div>
+        <div class="field"><label>是否使用新期权费复投</label><select id="callArbUseNew-${safe}"><option value="yes" selected>是</option><option value="no">否</option></select></div>
+      </div>
+      <div class="call-record-actions"><button class="primary" type="button" onclick="analyzeCallArbitrage('${holding.id}')">分析套利机会</button></div>
+      <div id="callArbResult-${safe}" class="call-arb-result"></div>
+      <p class="call-arb-note">本工具采用简化模型，b价格赎回价值按内在价值估算，未考虑隐含波动率、时间价值、流动性、滑点和税费。计算结果仅用于情景测算，不构成投资建议。</p>
+      <div class="call-record-actions"><button class="secondary" type="button" onclick="closeCallArbitrage('${holding.id}')">确定</button></div>`;
+    }
+    window.toggleCallArbitrage = id => {
+      const holding = callArbHolding(id);
+      const panel = $("callArbPanel-" + callArbSafeId(id));
+      if(!holding || !panel) return;
+      const willOpen = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !willOpen);
+      if(willOpen && !panel.innerHTML) renderCallArbPanel(holding, panel);
+    };
+    window.closeCallArbitrage = id => {
+      const panel = $("callArbPanel-" + callArbSafeId(id));
+      if(panel) panel.classList.add("hidden");
+    };
+    var callArbContexts = {};
+    window.analyzeCallArbitrage = id => {
+      const holding = callArbHolding(id);
+      const resultEl = $("callArbResult-" + callArbSafeId(id));
+      if(!holding || !resultEl) return;
 
-      const cNew = Number(panel.querySelector(".analysis-target").value);
-      const premiumNew = Number(panel.querySelector(".analysis-premium").value);
-      const step = Number(panel.querySelector(".analysis-step").value);
-      const useNewPremium = panel.querySelector(".analysis-use-new").value === "yes";
-      const a = Number(holding.a);
-      const premiumOld = Number(holding.premiumOld);
-      const initialContracts = Number(holding.initialContracts);
-      const otherFees = Number(holding.otherFees);
-      const discount = Number(holding.discount);
+      const a = callArbNumber(holding.buy);
+      const cNew = callArbNumber(callArbInput(id, "Target").value);
+      const premiumOld = callArbNumber(holding.premium);
+      const premiumNew = callArbNumber(callArbInput(id, "Premium").value);
+      const initialContracts = Math.floor(callArbNumber(holding.count));
+      const otherFees = callArbNumber(holding.other);
+      const discount = callArbNumber(holding.discount);
+      const step = callArbNumber(callArbInput(id, "Step").value);
+      const useNewPremium = callArbInput(id, "UseNew").value === "yes";
+      const reinvestPremium = useNewPremium ? premiumNew : premiumOld;
 
-      function showAnalysisMessage(text) {
-        messageBox.textContent = text;
-        messageBox.style.display = "block";
-      }
+      if(cNew <= a){ resultEl.innerHTML = '<div class="item call-arb-warning">最新目标价格 c_new 必须大于原始购买价格 a。</div>'; return; }
+      if(premiumNew <= 0){ resultEl.innerHTML = '<div class="item call-arb-warning">当前新的单张期权费用 premium_new 必须大于 0。</div>'; return; }
+      if(step <= 0){ resultEl.innerHTML = '<div class="item call-arb-warning">b价格扫描步长 step 必须大于 0。</div>'; return; }
+      if(a <= 0 || premiumOld <= 0 || initialContracts <= 0){ resultEl.innerHTML = '<div class="item call-arb-warning">该持仓缺少有效的购买价格、期权费用或张数。</div>'; return; }
 
-      if (a <= 0) return showAnalysisMessage("购买价格 a 必须大于 0。");
-      if (cNew <= a) return showAnalysisMessage("最新目标价格需高于原始购买价格。");
-      if (premiumOld <= 0) return showAnalysisMessage("原始单张期权费用 premium_old 必须大于 0。");
-      if (premiumNew <= 0) return showAnalysisMessage("当前新的单张期权费用 premium_new 必须大于 0。");
-      if (initialContracts <= 0) return showAnalysisMessage("初始购买张数必须大于 0。");
-      if (step <= 0) return showAnalysisMessage("step 必须大于 0。");
-
-      const originalSharesPerContract = holding.faceValue / a;
+      const originalSharesPerContract = FACE_VALUE / a;
       const originalControlledShares = initialContracts * originalSharesPerContract;
       const originalTotalPremium = premiumOld * initialContracts;
       const expiryGrossProfit = Math.max(cNew - a, 0) * originalControlledShares;
-      const directNetProfit = expiryGrossProfit - originalTotalPremium - otherFees;
-      const s1New = directNetProfit * discount / 100;
+      const netProfitAfterFees = expiryGrossProfit - originalTotalPremium - otherFees;
+      const s1New = netProfitAfterFees * discount / 100;
       const finalIncome1 = originalTotalPremium + s1New;
-      const reinvestPremium = useNewPremium ? premiumNew : premiumOld;
-      const premiumChangeRate = ((premiumNew - premiumOld) / premiumOld) * 100;
+      const premiumChangeRate = premiumOld ? (premiumNew - premiumOld) / premiumOld * 100 : 0;
 
       let best = null;
       let anyReinvestable = false;
       let loops = 0;
-      const maxLoops = 100000;
-
-      for (let b = a + step; b <= cNew - step + 0.0000001; b += step) {
+      for(let b = a + step; b <= cNew - step + 1e-9; b += step){
         loops += 1;
-        if (loops > maxLoops) return showAnalysisMessage("扫描次数过多，请调大 b价格扫描步长 step。");
-
+        if(loops > 100000){ resultEl.innerHTML = '<div class="item call-arb-warning">扫描次数过多，请调大 b价格扫描步长 step。</div>'; return; }
         const roundedB = Number(b.toFixed(10));
         const bGrossProfit = Math.max(roundedB - a, 0) * originalControlledShares;
         const bNetProfit = bGrossProfit - originalTotalPremium - otherFees;
@@ -792,141 +466,706 @@
         const bFinalIncome = originalTotalPremium + bFinalProfit;
         const n = Math.floor(bFinalIncome / reinvestPremium);
         const r = bFinalIncome - n * reinvestPremium;
-        if (n > 0) anyReinvestable = true;
-
-        const reinvestSharesPerContract = holding.faceValue / roundedB;
+        if(n > 0) anyReinvestable = true;
+        const reinvestSharesPerContract = FACE_VALUE / roundedB;
         const reinvestControlledShares = n * reinvestSharesPerContract;
         const reinvestGrossProfit = Math.max(cNew - roundedB, 0) * reinvestControlledShares;
         const reinvestNetProfit = reinvestGrossProfit - n * reinvestPremium;
         const reinvestFinalProfit = reinvestNetProfit * discount / 100;
         const reinvestFinalIncome = n * reinvestPremium + reinvestFinalProfit + r;
         const s2 = reinvestFinalIncome - originalTotalPremium - otherFees;
-
-        if (!best || s2 > best.s2) {
-          best = {
-            b: roundedB,
-            n: n,
-            r: r,
-            s2: s2,
-            bFinalIncome: bFinalIncome,
-            reinvestSharesPerContract: reinvestSharesPerContract,
-            reinvestControlledShares: reinvestControlledShares
-          };
+        if(!best || s2 > best.s2){
+          best = { b: roundedB, n, r, s2, bFinalIncome, reinvestSharesPerContract, reinvestControlledShares };
         }
       }
 
-      if (!best) return showAnalysisMessage("没有可扫描的 b 价格，请减小 step。");
+      if(!best){ resultEl.innerHTML = '<div class="item call-arb-warning">没有可扫描的 b 价格</div>'; return; }
 
       const diff = best.s2 - s1New;
       const diffRate = Math.abs(s1New) > 0 ? diff / Math.abs(s1New) * 100 : 0;
       const hasOpportunity = best.s2 > s1New;
-      const status = !anyReinvestable
-        ? "赎回后资金不足以复投 1 张期权"
-        : hasOpportunity
-          ? "存在套利机会"
-          : "未发现优于直接持有的套利机会";
-      const statusClass = hasOpportunity ? "status-good" : "status-neutral";
+      callArbContexts[id] = { a, cNew, premiumOld, premiumNew, initialContracts, otherFees, discount, reinvestPremium, originalControlledShares, originalTotalPremium, bestS2: best.s2 };
+      const statusText = hasOpportunity ? "存在套利机会" : "未发现优于直接持有的套利机会";
+      const statusClass = hasOpportunity ? "good" : "neutral";
+      const reinvestNote = best.n > 0 ? "" : '<div class="item call-arb-warning">赎回后资金不足以复投 1 张期权</div>';
 
-      output.innerHTML =
-        "<div class=\"analysis-status " + statusClass + "\">" + escapeHtml(status) + "</div>" +
-        "<div class=\"analysis-block\"><h3>直接持有结果</h3><div class=\"arbitrage-grid\">" +
-          infoItem("直接持有利润 s1_new", formatMoney(s1New), profitClass(s1New)) +
-          infoItem("最终收入1", formatMoney(finalIncome1), profitClass(finalIncome1)) +
-          infoItem("到期毛利润", formatMoney(expiryGrossProfit), profitClass(expiryGrossProfit)) +
-          infoItem("原始单张期权股数", formatMoney(originalSharesPerContract)) +
-          infoItem("原始控制股数", formatMoney(originalControlledShares)) +
-        "</div></div>" +
-        "<div class=\"analysis-block\"><h3>最优复投结果与结论</h3><div class=\"arbitrage-grid\">" +
-          infoItem("最佳赎回价格 b", formatMoney(best.b)) +
-          infoItem("复投策略利润 s2", formatMoney(best.s2), profitClass(best.s2)) +
-          infoItem(hasOpportunity ? "多赚金额" : "差额", formatMoney(diff), profitClass(diff)) +
-          (hasOpportunity ? infoItem("多赚比例", formatPercent(diffRate), profitClass(diffRate)) : "") +
-          infoItem("b阶段最终收入", formatMoney(best.bFinalIncome), profitClass(best.bFinalIncome)) +
-          infoItem("复投使用的单张期权费用", formatMoney(reinvestPremium)) +
-          infoItem("可复投张数 n", String(best.n)) +
-          infoItem("剩余现金 r", formatMoney(best.r)) +
-          infoItem("复投单张期权股数", formatMoney(best.reinvestSharesPerContract)) +
-          infoItem("复投控制股数", formatMoney(best.reinvestControlledShares)) +
-          infoItem("新期权费较原期权费变化比例", formatPercent(premiumChangeRate), profitClass(premiumChangeRate)) +
-          (!hasOpportunity ? infoItem("结论", "当前条件下直接持有更优或两者接近") : "") +
-        "</div></div>" +
-        "<div class=\"history-actions\"><button class=\"primary analysis-confirm\" type=\"button\" data-id=\"" + escapeHtml(holding.id) + "\">确定</button></div>";
+      const paramsBlock = `<div class="call-arb-block"><h4>当前测算参数</h4><div class="result-grid">
+        ${callArbInfo("最新目标价格 c_new", money(cNew))}${callArbInfo("当前新的单张期权费用", money(premiumNew))}
+        ${callArbInfo("b价格扫描步长", money(step))}${callArbInfo("使用新期权费复投", useNewPremium ? "是" : "否")}
+      </div></div>`;
+      const directBlock = `<div class="call-arb-block"><h4>直接持有结果</h4><div class="result-grid">
+        ${callArbInfo("直接持有利润 s1_new", money(s1New), cls(s1New))}${callArbInfo("最终收入1", money(finalIncome1), cls(finalIncome1))}
+        ${callArbInfo("到期毛利润", money(expiryGrossProfit), cls(expiryGrossProfit))}${callArbInfo("原始总期权费用", money(originalTotalPremium))}
+        ${callArbInfo("原始单张期权股数", money(originalSharesPerContract))}${callArbInfo("原始控制股数", money(originalControlledShares))}
+      </div></div>`;
+      const bestItems = hasOpportunity
+        ? `${callArbInfo("最佳赎回价格 b", money(best.b))}${callArbInfo("复投策略利润 s2", money(best.s2), cls(best.s2))}
+          ${callArbInfo("多赚金额", money(diff), cls(diff))}${callArbInfo("多赚比例", pct(diffRate), cls(diff))}
+          ${callArbInfo("b阶段最终收入", money(best.bFinalIncome), cls(best.bFinalIncome))}${callArbInfo("复投使用的单张期权费用", money(reinvestPremium))}
+          ${callArbInfo("可复投张数 n", best.n)}${callArbInfo("剩余现金 r", money(best.r))}
+          ${callArbInfo("复投单张期权股数", money(best.reinvestSharesPerContract))}${callArbInfo("复投控制股数", money(best.reinvestControlledShares))}
+          ${callArbInfo("新期权费较原期权费变化比例", pct(premiumChangeRate), cls(premiumChangeRate))}`
+        : `${callArbInfo("最佳复投利润 s2", money(best.s2), cls(best.s2))}${callArbInfo("差额", money(diff), cls(diff))}
+          ${callArbInfo("最佳 b 价格", money(best.b))}${callArbInfo("新期权费较原期权费变化比例", pct(premiumChangeRate), cls(premiumChangeRate))}`;
+      const bestBlock = `<div class="call-arb-block"><h4>最优复投结果与结论</h4><div class="call-arb-status ${statusClass}">${statusText}</div><div class="result-grid" style="margin-top:12px">${bestItems}</div></div>`;
+      const customBlock = hasOpportunity ? `<div class="call-arb-custom"><h4>自定义价格测算</h4>
+        <div class="field"><label>自定义交易价格 b_custom</label><input id="callArbCustom-${callArbSafeId(id)}" type="number" min="0" step="0.01" placeholder="输入计划赎回价格"></div>
+        <div class="call-record-actions"><button class="primary" type="button" onclick="measureCallArbCustom('${id}')">测算</button></div>
+        <div id="callArbCustomResult-${callArbSafeId(id)}" class="call-arb-custom-result"></div>
+      </div>` : "";
+      const conclusionBlock = hasOpportunity ? `<div class="call-arb-conclusion-row">${bestBlock}${customBlock}</div>` : bestBlock;
+
+      resultEl.innerHTML = `<div class="call-arb-status ${statusClass}">${statusText}</div>${reinvestNote}${paramsBlock}${directBlock}${conclusionBlock}`;
+    };
+
+    window.measureCallArbCustom = id => {
+      const context = callArbContexts[id];
+      const resultEl = $("callArbCustomResult-" + callArbSafeId(id));
+      const inputEl = $("callArbCustom-" + callArbSafeId(id));
+      if(!context || !resultEl || !inputEl) return;
+
+      const bCustom = callArbNumber(inputEl.value);
+      if(bCustom <= context.a){
+        resultEl.innerHTML = '<div class="item call-arb-warning">自定义交易价格需高于原始购买价格。</div>';
+        return;
+      }
+      if(bCustom >= context.cNew){
+        resultEl.innerHTML = '<div class="item call-arb-warning">自定义交易价格需低于最新目标价格。</div>';
+        return;
+      }
+
+      const bGrossProfit = Math.max(bCustom - context.a, 0) * context.originalControlledShares;
+      const bNetProfit = bGrossProfit - context.originalTotalPremium - context.otherFees;
+      const bFinalProfit = bNetProfit * context.discount / 100;
+      const bFinalIncome = context.originalTotalPremium + bFinalProfit;
+      const nCustom = Math.floor(bFinalIncome / context.reinvestPremium);
+      const rCustom = bFinalIncome - nCustom * context.reinvestPremium;
+      const reinvestSharesPerContractCustom = FACE_VALUE / bCustom;
+      const reinvestControlledSharesCustom = nCustom * reinvestSharesPerContractCustom;
+      const reinvestGrossProfitCustom = Math.max(context.cNew - bCustom, 0) * reinvestControlledSharesCustom;
+      const reinvestNetProfitCustom = reinvestGrossProfitCustom - nCustom * context.reinvestPremium;
+      const reinvestFinalProfitCustom = reinvestNetProfitCustom * context.discount / 100;
+      const reinvestFinalIncomeCustom = nCustom * context.reinvestPremium + reinvestFinalProfitCustom + rCustom;
+      const customS2 = reinvestFinalIncomeCustom - context.originalTotalPremium - context.otherFees;
+      const customVsBest = customS2 - context.bestS2;
+      const warning = nCustom === 0 ? '<div class="item call-arb-warning">该价格赎回后资金不足以复投 1 张期权。</div>' : "";
+
+      resultEl.innerHTML = warning +
+        callArbInfo("自定义价格下的净利润", money(customS2), cls(customS2)) +
+        callArbInfo("与最佳策略净利润差值", money(customVsBest), cls(customVsBest));
+    };
+
+    window.refreshCallHoldingQuote = id => {
+      const list = load("toolbox_call_holdings");
+      const h = list.find(x=>x.id===id);
+      if(!h) return;
+      fetchTencentQuote(h.code).then(q => {
+        h.name = q.name || h.name || h.code;
+        h.current = q.price;
+        save("toolbox_call_holdings", list);
+        renderHoldings();
+        refreshArbSelect();
+      }).catch(err => alert(err.message));
+    };
+    window.loadHolding = id => { const h = load("toolbox_call_holdings").find(x=>x.id===id); if(!h) return; $("cCode").value=h.code; $("cName").value=h.name || ""; $("cExpiry").value=h.expiry || ""; $("cBuy").value=h.buy; $("cCurrent").value=h.current || ""; $("cTarget").value=h.target; $("cPremium").value=h.premium; $("cCount").value=h.count; $("cOther").value=h.other; $("cDiscount").value=h.discount; showTool("call"); };
+    window.deleteHolding = id => { save("toolbox_call_holdings", load("toolbox_call_holdings").filter(x=>x.id!==id)); renderHoldings(); refreshArbSelect(); };
+
+    var stockStorageKey = "toolbox_stock_holding_calculator_v2";
+    var sourceStockStorageKey = "stock-holding-calculator-v2";
+    var stockState = {
+      activeHolder: "全部",
+      holdings: []
+    };
+
+    var stockStatusEl = $("stockStatus");
+    var stockHolderInput = $("stockHolderInput");
+    var stockStockInput = $("stockStockInput");
+    var stockSharesInput = $("stockSharesInput");
+    var stockTargetInput = $("stockTargetInput");
+    var stockAddBtn = $("stockAddBtn");
+    var stockRefreshBtn = $("stockRefreshBtn");
+    var stockHoldersEl = $("stockHolders");
+    var stockRowsEl = $("stockRows");
+    var stockTotalsEl = $("stockTotals");
+    var stockListTitle = $("stockListTitle");
+
+    function stockToNumber(value) {
+      var number = Number(value);
+      return isFinite(number) ? number : 0;
     }
 
-    form.addEventListener("submit", calculate);
-    saveHoldingButton.addEventListener("click", saveCurrentHolding);
-    clearButton.addEventListener("click", clearAll);
-    historyList.addEventListener("click", function(event) {
-      if (!event.target.classList.contains("delete-button") && !event.target.classList.contains("recalculate-button")) return;
-      const id = event.target.getAttribute("data-id");
-      const record = historyRecords.find(function(historyRecord) { return historyRecord.id === id; });
-      if (event.target.classList.contains("recalculate-button")) {
-        if (record && record.inputs) {
-          fillFormFromData({
-            stockCode: record.inputs.stockCode,
-            a: record.inputs.strikePrice,
-            c: record.inputs.targetPrice,
-            premiumOld: record.inputs.optionFee,
-            otherFees: record.inputs.otherFee,
-            initialContracts: record.inputs.contractCount,
-            discount: record.inputs.discountRate
-          });
-        }
-        return;
-      }
-      historyRecords = historyRecords.filter(function(record) { return record.id !== id; });
-      historyRecords = renumberHistoryRecords(historyRecords);
-      saveHistory();
-      renderHistory();
-    });
-    holdingList.addEventListener("click", function(event) {
-      const target = event.target;
-      const id = target.getAttribute("data-id");
-      if (!id) return;
-      const holding = savedHoldings.find(function(item) { return item.id === id; });
-      if (!holding) return;
+    function stockUid() {
+      return String(Date.now()) + "-" + String(Math.random()).slice(2, 8);
+    }
 
-      if (target.classList.contains("load-button")) {
-        fillFormFromData(holding);
-        return;
-      }
-      if (target.classList.contains("update-quote-button")) {
-        const card = target.closest(".holding-card");
-        if (card) updateHoldingQuote(holding, card);
-        return;
-      }
-      if (target.classList.contains("holding-arb-button")) {
-        const panel = document.getElementById("analysis-" + id);
-        if (panel) panel.classList.toggle("is-open");
-        return;
-      }
-      if (target.classList.contains("analysis-calc")) {
-        const panel = document.getElementById("analysis-" + id);
-        if (panel) calculateHoldingArbitrage(holding, panel);
-        return;
-      }
-      if (target.classList.contains("analysis-confirm")) {
-        const panel = document.getElementById("analysis-" + id);
-        if (panel) {
-          const output = panel.querySelector(".analysis-output");
-          const messageBox = panel.querySelector(".analysis-message");
-          if (output) output.innerHTML = "";
-          if (messageBox) {
-            messageBox.textContent = "";
-            messageBox.style.display = "none";
-          }
-          panel.classList.remove("is-open");
+    function stockSetStatus(text, isError) {
+      stockStatusEl.textContent = text;
+      stockStatusEl.className = isError ? "stock-status error" : "stock-status";
+    }
+
+    function stockSaveState() {
+      localStorage.setItem(stockStorageKey, JSON.stringify(stockState));
+    }
+
+    function stockLoadState() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(stockStorageKey) || "null");
+        var sourceSaved = JSON.parse(localStorage.getItem(sourceStockStorageKey) || "null");
+        if (saved && Array.isArray(saved.holdings)) {
+          stockState = saved;
+          return;
         }
+        if (sourceSaved && Array.isArray(sourceSaved.holdings)) {
+          stockState = sourceSaved;
+          stockSaveState();
+        }
+      } catch (error) {
+        stockState = { activeHolder: "全部", holdings: [] };
+      }
+    }
+
+    function stockFormatWan(value) {
+      if (!isFinite(value) || value === 0) {
+        return "--";
+      }
+      return "￥" + value.toLocaleString("zh-CN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " 万元";
+    }
+
+    function stockFormatYiInput(valueWan) {
+      var yi = stockToNumber(valueWan) / 10000;
+      if (!isFinite(yi) || yi === 0) {
+        return "";
+      }
+      return String(Number(yi.toFixed(4)));
+    }
+
+    function stockFormatPrice(value) {
+      if (!isFinite(value) || value === 0) {
+        return "--";
+      }
+      return "￥" + value.toFixed(2);
+    }
+
+    function stockFormatPercent(value, ready) {
+      if (!ready || !isFinite(value)) {
+        return "--";
+      }
+      return value.toFixed(2) + "%";
+    }
+
+    function stockFormatShares(value) {
+      if (!isFinite(value) || value === 0) {
+        return "--";
+      }
+      if (value >= 100000000) {
+        return (value / 100000000).toFixed(2) + " 亿股";
+      }
+      if (value >= 10000) {
+        return (value / 10000).toFixed(2) + " 万股";
+      }
+      return Math.round(value).toLocaleString("zh-CN") + " 股";
+    }
+
+    function stockFormatCode(symbol) {
+      if (!symbol) {
+        return "";
+      }
+      return symbol.slice(0, 2).toUpperCase() + " " + symbol.slice(2);
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function stockGetHolders() {
+      var map = {};
+      var list = [];
+      stockState.holdings.forEach(function(item) {
+        if (item.holder && !map[item.holder]) {
+          map[item.holder] = true;
+          list.push(item.holder);
+        }
+      });
+      return list;
+    }
+
+    function stockVisibleHoldings() {
+      if (stockState.activeHolder === "全部") {
+        var grouped = [];
+        stockGetHolders().forEach(function(holder) {
+          stockState.holdings.forEach(function(item) {
+            if (item.holder === holder) {
+              grouped.push(item);
+            }
+          });
+        });
+        return grouped;
+      }
+      return stockState.holdings.filter(function(item) {
+        return item.holder === stockState.activeHolder;
+      });
+    }
+
+    function stockCalculate(item) {
+      var price = stockToNumber(item.price);
+      var shares = stockToNumber(item.shares);
+      var currentMarketWan = stockToNumber(item.marketCapWan);
+      var targetMarketWan = stockToNumber(item.targetMarketWan);
+      var currentHoldingWan = price * shares / 10000;
+      var targetHoldingWan = 0;
+      var growthRate = 0;
+
+      if (currentMarketWan > 0 && targetMarketWan > 0 && currentHoldingWan > 0) {
+        targetHoldingWan = targetMarketWan / currentMarketWan * currentHoldingWan;
+        growthRate = (targetMarketWan - currentMarketWan) / currentMarketWan * 100;
+      }
+
+      return {
+        currentHoldingWan: currentHoldingWan,
+        targetHoldingWan: targetHoldingWan,
+        growthRate: growthRate,
+        increaseWan: targetHoldingWan - currentHoldingWan,
+        ready: currentMarketWan > 0 && targetMarketWan > 0 && currentHoldingWan > 0
+      };
+    }
+
+    function stockTrendClass(value, ready) {
+      if (!ready || !isFinite(value) || value === 0) {
+        return "";
+      }
+      return value > 0 ? "red" : "green";
+    }
+
+    function stockRenderHolders() {
+      var holders = ["全部"].concat(stockGetHolders());
+      if (holders.indexOf(stockState.activeHolder) === -1) {
+        stockState.activeHolder = "全部";
+      }
+      stockHoldersEl.innerHTML = "";
+      holders.forEach(function(name) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = name === stockState.activeHolder ? "holder active" : "holder";
+        button.textContent = name;
+        button.addEventListener("click", function() {
+          stockState.activeHolder = name;
+          stockSaveState();
+          stockRender();
+        });
+        stockHoldersEl.appendChild(button);
+      });
+    }
+
+    function stockRenderRows() {
+      var rows = stockVisibleHoldings();
+      stockRowsEl.innerHTML = "";
+      stockTotalsEl.innerHTML = "";
+      stockListTitle.textContent = stockState.activeHolder === "全部" ? "持仓明细" : stockState.activeHolder + "的持仓";
+
+      if (rows.length === 0) {
+        stockRowsEl.innerHTML = '<div class="empty">还没有持仓记录。</div>';
         return;
       }
-      if (target.classList.contains("delete-button")) {
-        savedHoldings = savedHoldings.filter(function(item) { return item.id !== id; });
-        saveHoldings();
-        renderHoldings();
+
+      var totalCurrent = 0;
+      var totalTarget = 0;
+      var totalIncrease = 0;
+      var totalCount = 0;
+      var lastHolder = "";
+
+      rows.forEach(function(item) {
+        var result = stockCalculate(item);
+
+        if (stockState.activeHolder === "全部" && lastHolder && lastHolder !== item.holder) {
+          stockRowsEl.appendChild(stockCreateTotalRow(lastHolder + "合计", totalCount, totalCurrent, totalTarget, totalIncrease));
+          totalCurrent = 0;
+          totalTarget = 0;
+          totalIncrease = 0;
+          totalCount = 0;
+        }
+
+        totalCurrent += result.currentHoldingWan;
+        totalTarget += result.targetHoldingWan;
+        totalIncrease += result.ready ? result.increaseWan : 0;
+        totalCount += 1;
+
+        var row = document.createElement("div");
+        row.className = "stock-row";
+        if (stockState.activeHolder === "全部" && lastHolder && lastHolder !== item.holder) {
+          row.className += " holder-break";
+        }
+        lastHolder = item.holder;
+        row.innerHTML =
+          '<div class="cell" data-label="持有人">' + escapeHtml(item.holder) + '</div>' +
+          '<div class="cell" data-label="股票"><b>' + escapeHtml(item.name || item.keyword || "--") + '</b><small>' + escapeHtml(stockFormatCode(item.symbol)) + '</small></div>' +
+          '<div class="cell" data-label="当前价">' + stockFormatPrice(item.price) + '</div>' +
+          '<div class="cell" data-label="持股数量"><input class="mini-input" type="number" min="0" step="1" value="' + item.shares + '" data-action="shares" data-id="' + item.id + '"></div>' +
+          '<div class="cell" data-label="持有市值">' + stockFormatWan(result.currentHoldingWan) + '</div>' +
+          '<div class="cell" data-label="预期总市值（亿元）"><input class="mini-input" type="number" min="0" step="0.01" value="' + stockFormatYiInput(item.targetMarketWan) + '" data-action="target" data-id="' + item.id + '"></div>' +
+          '<div class="cell" data-label="预期持有市值">' + stockFormatWan(result.targetHoldingWan) + '</div>' +
+          '<div class="cell ' + stockTrendClass(result.growthRate, result.ready) + '" data-label="预期涨幅">' + stockFormatPercent(result.growthRate, result.ready) + '</div>' +
+          '<div class="cell ' + stockTrendClass(result.increaseWan, result.ready) + '" data-label="增加额">' + stockFormatWan(result.increaseWan) + '</div>' +
+          '<div class="cell" data-label="操作"><button type="button" class="danger delete-btn" data-action="delete" data-id="' + item.id + '">删除</button></div>';
+        stockRowsEl.appendChild(row);
+      });
+
+      stockRowsEl.appendChild(stockCreateTotalRow(stockState.activeHolder === "全部" ? lastHolder + "合计" : "合计", totalCount, totalCurrent, totalTarget, totalIncrease));
+    }
+
+    function stockCreateTotalRow(label, count, totalCurrent, totalTarget, totalIncrease) {
+      var total = document.createElement("div");
+      total.className = "total-row";
+      total.innerHTML =
+        '<div class="cell" data-label="合计">' + escapeHtml(label) + '</div>' +
+        '<div class="cell" data-label="股票">持股数 ' + count + '</div>' +
+        '<div class="cell" data-label="当前价">--</div>' +
+        '<div class="cell" data-label="持股数量">--</div>' +
+        '<div class="cell" data-label="持有市值">' + stockFormatWan(totalCurrent) + '</div>' +
+        '<div class="cell" data-label="预期总市值（亿元）">--</div>' +
+        '<div class="cell" data-label="预期持有市值">' + stockFormatWan(totalTarget) + '</div>' +
+        '<div class="cell" data-label="预期涨幅">--</div>' +
+        '<div class="cell ' + stockTrendClass(totalIncrease, true) + '" data-label="增加额">' + stockFormatWan(totalIncrease) + '</div>' +
+        '<div class="cell" data-label="操作">--</div>';
+      return total;
+    }
+
+    function stockRender() {
+      stockRenderHolders();
+      stockRenderRows();
+    }
+
+    function stockLoadRemoteScript(url, callback) {
+      var script = document.createElement("script");
+      var done = false;
+      var timer = setTimeout(function() {
+        finish(false);
+      }, 10000);
+
+      function finish(success) {
+        if (done) {
+          return;
+        }
+        done = true;
+        clearTimeout(timer);
+        if (script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+        callback(success);
       }
+
+      script.charset = "GBK";
+      script.src = url;
+      script.onload = function() {
+        finish(true);
+      };
+      script.onerror = function() {
+        finish(false);
+      };
+      document.body.appendChild(script);
+    }
+
+    function stockGuessSymbol(input) {
+      var text = String(input || "").trim();
+      if (/^(sh|sz|hk)\d{5,6}$/i.test(text)) {
+        return text.toLowerCase();
+      }
+      if (/^\d{5}$/.test(text)) {
+        return "hk" + text;
+      }
+      if (/^\d{6}$/.test(text)) {
+        return /^(5|6|9)/.test(text) ? "sh" + text : "sz" + text;
+      }
+      return "";
+    }
+
+    function stockFindSymbol(keyword, callback) {
+      var directSymbol = stockGuessSymbol(keyword);
+      if (directSymbol) {
+        callback(directSymbol);
+        return;
+      }
+
+      window.v_hint = "";
+      stockLoadRemoteScript("https://smartbox.gtimg.cn/s3/?q=" + encodeURIComponent(keyword) + "&t=all&c=1", function(success) {
+        callback(success ? stockParseSearchResult(window.v_hint) : "");
+      });
+    }
+
+    function stockParseSearchResult(data) {
+      var text = typeof data === "string" ? data : "";
+      var groups = text.split("^");
+      var i;
+
+      for (i = 0; i < groups.length; i++) {
+        var parts = groups[i].split("~");
+        var market = parts[0] || "";
+        var code = parts[1] || "";
+
+        if (/^(sh|sz|hk)\d{5,6}$/.test(market)) {
+          return market;
+        }
+        if (/^(sh|sz|hk)$/.test(market) && code) {
+          return market + code;
+        }
+      }
+      return "";
+    }
+
+    function stockFetchQuote(symbol, callback) {
+      var variableName = "v_" + symbol;
+      window[variableName] = "";
+
+      stockLoadRemoteScript("https://qt.gtimg.cn/q=" + symbol, function(success) {
+        callback(success ? stockParseQuote(symbol, window[variableName]) : null);
+      });
+    }
+
+    function stockParseQuote(symbol, data) {
+      var text = typeof data === "string" ? data : "";
+      var parts = text.split("~");
+      var price = stockToNumber(parts[3]);
+      var marketCapYi = stockToNumber(parts[45]);
+      var marketCapWan = marketCapYi * 10000;
+      var shareCapital = 0;
+
+      if (price > 0 && marketCapWan > 0) {
+        shareCapital = marketCapWan * 10000 / price;
+      }
+
+      if (!parts[1] || price <= 0) {
+        return null;
+      }
+
+      return {
+        symbol: symbol,
+        name: parts[1],
+        price: price,
+        marketCapWan: marketCapWan,
+        shareCapital: shareCapital
+      };
+    }
+
+    function stockUpdateItemQuote(item, quote) {
+      if (!quote) {
+        item.error = "行情获取失败";
+        return;
+      }
+      item.symbol = quote.symbol;
+      item.name = quote.name;
+      item.price = quote.price;
+      item.marketCapWan = quote.marketCapWan;
+      item.shareCapital = quote.shareCapital;
+      item.updatedAt = new Date().toLocaleString("zh-CN");
+      item.error = "";
+    }
+
+    function stockAddHolding() {
+      var holder = stockHolderInput.value.trim();
+      var keyword = stockStockInput.value.trim();
+      var shares = stockToNumber(stockSharesInput.value);
+      var targetMarketWan = stockToNumber(stockTargetInput.value) * 10000;
+
+      if (!holder) {
+        stockSetStatus("请先输入持有人。", true);
+        stockHolderInput.focus();
+        return;
+      }
+      if (!keyword) {
+        stockSetStatus("请先输入股票名称或代码。", true);
+        stockStockInput.focus();
+        return;
+      }
+      if (shares <= 0) {
+        stockSetStatus("请填写持股数量。", true);
+        stockSharesInput.focus();
+        return;
+      }
+      if (targetMarketWan <= 0) {
+        stockSetStatus("请填写预期总市值，单位是亿元。", true);
+        stockTargetInput.focus();
+        return;
+      }
+
+      stockAddBtn.disabled = true;
+      stockSetStatus("正在查询腾讯行情...");
+
+      stockFindSymbol(keyword, function(symbol) {
+        if (!symbol) {
+          stockAddBtn.disabled = false;
+          stockSetStatus("没有找到这只股票，请尝试输入代码。", true);
+          return;
+        }
+
+        stockFetchQuote(symbol, function(quote) {
+          stockAddBtn.disabled = false;
+          if (!quote) {
+            stockSetStatus("腾讯行情暂时没有返回有效数据。", true);
+            return;
+          }
+
+          stockState.holdings.push({
+            id: stockUid(),
+            holder: holder,
+            keyword: keyword,
+            symbol: symbol,
+            name: quote.name,
+            price: quote.price,
+            marketCapWan: quote.marketCapWan,
+            shareCapital: quote.shareCapital,
+            shares: shares,
+            targetMarketWan: targetMarketWan,
+            updatedAt: new Date().toLocaleString("zh-CN"),
+            error: ""
+          });
+          stockState.activeHolder = holder;
+          stockSaveState();
+          stockRender();
+          stockStockInput.value = "";
+          stockSharesInput.value = "";
+          stockTargetInput.value = "";
+          stockSetStatus("已添加，并保存到本机浏览器。");
+        });
+      });
+    }
+
+    function stockRefreshAllQuotes() {
+      var items = stockState.holdings.filter(function(item) {
+        return item.symbol;
+      });
+      var index = 0;
+
+      if (items.length === 0) {
+        stockSetStatus("暂无持仓记录。");
+        stockRender();
+        return;
+      }
+
+      stockRefreshBtn.disabled = true;
+      stockSetStatus("正在更新腾讯行情 0/" + items.length + "...");
+
+      function next() {
+        if (index >= items.length) {
+          stockRefreshBtn.disabled = false;
+          stockSaveState();
+          stockRender();
+          stockSetStatus("行情已更新：" + new Date().toLocaleString("zh-CN"));
+          return;
+        }
+
+        stockFetchQuote(items[index].symbol, function(quote) {
+          stockUpdateItemQuote(items[index], quote);
+          index += 1;
+          stockSetStatus("正在更新腾讯行情 " + index + "/" + items.length + "...");
+          stockRender();
+          next();
+        });
+      }
+
+      next();
+    }
+
+    stockRowsEl.addEventListener("change", function(event) {
+      var action = event.target.getAttribute("data-action");
+      var id = event.target.getAttribute("data-id");
+      var item = stockState.holdings.find(function(row) {
+        return row.id === id;
+      });
+
+      if (!item) {
+        return;
+      }
+      if (action === "shares") {
+        item.shares = stockToNumber(event.target.value);
+      }
+      if (action === "target") {
+        item.targetMarketWan = stockToNumber(event.target.value) * 10000;
+      }
+      stockSaveState();
+      stockRenderRows();
     });
-    renderHistory();
-    renderHoldings();
+
+    stockRowsEl.addEventListener("click", function(event) {
+      var action = event.target.getAttribute("data-action");
+      var id = event.target.getAttribute("data-id");
+
+      if (action !== "delete") {
+        return;
+      }
+
+      stockState.holdings = stockState.holdings.filter(function(item) {
+        return item.id !== id;
+      });
+      stockSaveState();
+      stockRender();
+      stockSetStatus("已删除持仓记录。");
+    });
+
+    stockAddBtn.addEventListener("click", stockAddHolding);
+    stockRefreshBtn.addEventListener("click", stockRefreshAllQuotes);
+
+    [stockHolderInput, stockStockInput, stockSharesInput, stockTargetInput].forEach(function(input) {
+      input.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+          stockAddHolding();
+        }
+      });
+    });
+
+    stockLoadState();
+    stockRender();
+    stockRefreshAllQuotes();
+
+    function refreshArbSelect(){
+      const list=load("toolbox_call_holdings");
+      $("arbSelect").innerHTML = list.map(h=>`<option value="${h.id}">${h.code} / 买入 ${h.buy}</option>`).join("");
+      const h=list[0]; if(h){ $("aTarget").value=h.target; $("aPremium").value=h.premium; }
+    }
+    $("arbSelect").onchange = () => { const h=load("toolbox_call_holdings").find(x=>x.id===$("arbSelect").value); if(h){ $("aTarget").value=h.target; $("aPremium").value=h.premium; } };
+    $("arbCalc").onclick = () => {
+      const h=load("toolbox_call_holdings").find(x=>x.id===$("arbSelect").value); if(!h){ $("arbResult").innerHTML='<div class="item">请先保存期权持仓</div>'; return; }
+      const cNew=num("aTarget"), pNew=num("aPremium"), step=num("aStep"), useNew=$("aUseNew").value==="yes";
+      if(cNew<=h.buy || pNew<=0 || step<=0){ $("arbResult").innerHTML='<div class="item">最新目标价需高于买入价，期权费和步长需大于 0。</div>'; return; }
+      const base=calcCall({...h,target:cNew}), reinvestPremium=useNew?pNew:h.premium;
+      let best=null;
+      for(let b=h.buy+step; b<=cNew-step+1e-9; b+=step){
+        const controlled=FACE_VALUE/h.buy*h.count, fee=h.premium*h.count;
+        const bIncome=fee + ((Math.max(b-h.buy,0)*controlled - fee - h.other)*h.discount/100);
+        const n=Math.floor(bIncome/reinvestPremium), r=bIncome-n*reinvestPremium;
+        const reinvestControlled=n*(FACE_VALUE/b);
+        const reinvestIncome=n*reinvestPremium + ((Math.max(cNew-b,0)*reinvestControlled - n*reinvestPremium)*h.discount/100) + r;
+        const s2=reinvestIncome-fee-h.other;
+        if(!best || s2>best.s2) best={b,n,r,s2,bIncome,reinvestControlled};
+      }
+      if(!best){ $("arbResult").innerHTML='<div class="item">没有可扫描的 b 价格。</div>'; return; }
+      const diff=best.s2-base.finalProfit;
+      $("arbResult").innerHTML = `<div class="panel"><h3>${diff>0?"存在套利机会":"未发现优于直接持有的套利机会"}</h3><div class="result-grid">
+        ${item("最佳赎回价格 b", money(best.b))}${item("直接持有利润", money(base.finalProfit), cls(base.finalProfit))}${item("复投策略利润", money(best.s2), cls(best.s2))}
+        ${item("差额", money(diff), cls(diff))}${item("可复投张数", best.n)}${item("剩余现金", money(best.r))}
+      </div></div>`;
+    };
+
+    $("marginCalc").onclick = () => {
+      const own=num("mgOwn"), debt=num("mgDebt"), value=num("mgValue"), drop=num("mgDrop");
+      const newValue=value*(1-drop/100), equity=newValue-debt, ratio=debt?newValue/debt*100:0, lev=own?(own+debt)/own:0;
+      $("marginResult").innerHTML = item("杠杆倍数", lev.toFixed(2)+"倍") + item("下跌后市值", money(newValue)) + item("下跌后净资产", money(equity), cls(equity)) + item("担保比例", pct(ratio), ratio<130?"negative":"");
+    };
+    $("scenarioCalc").onclick = () => {
+      const buy=num("scBuy"), shares=num("scShares"), targets=$("scTargets").value.split(/[,，\\s]+/).map(Number).filter(Boolean);
+      $("scenarioResult").innerHTML = targets.map(t=>{ const gain=(t-buy)*shares; return `<div class="record"><div class="record-grid">${item("目标价", money(t))}${item("收益金额", money(gain), cls(gain))}${item("收益率", pct(buy?(t-buy)/buy*100:0), cls(gain))}</div></div>`; }).join("") || '<div class="item">请输入目标价列表</div>';
+    };
+    $("rebalanceCalc").onclick = () => {
+      const price=num("rbPrice"), cur=num("rbCurrent"), target=num("rbTarget"), diff=target-cur, amount=Math.abs(diff)*price;
+      $("rebalanceResult").innerHTML = item("操作方向", diff>0?"买入":diff<0?"卖出":"无需调仓") + item("股数", Math.abs(diff).toLocaleString("zh-CN")) + item("对应金额", money(amount));
+    };
+    renderHoldings(); refreshArbSelect();
   </script>
 </body>
 </html>
